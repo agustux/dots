@@ -224,11 +224,27 @@ deploy_dotfiles() {
     find "$HOME/.claude" -maxdepth 1 -xtype l -lname "$HOME/.config/claude/*" -delete
     ln -sf -t "$HOME/.claude" "$HOME/.config/claude"/*
   fi
+}
 
-  # Sway: shadow /usr/bin/sway so the stock ly entry picks up env + iGPU detection
-  if [ "$SWAY" -eq 1 ]; then
-    sudo install -Dm755 "$HOME/.config/sway/sway-session" /usr/local/bin/sway
+# Install src to dst if content differs; returns 0 if changed
+install_if_changed() {
+  cmp -s "$2" "$3" 2>/dev/null && return 1
+  sudo install -Dm"$1" "$2" "$3"
+}
+
+# System files sourced from dotfiles (full install + --update)
+sync_system_files() {
+  local rebuild=0
+  # Sway: shadow /usr/bin/sway so the stock ly entry picks up env + GPU detection
+  [ -x /usr/bin/sway ] && install_if_changed 755 "$HOME/.config/sway/sway-session" /usr/local/bin/sway
+  if [ "$NVIDIA" -eq 1 ]; then
+    install_if_changed 644 "$HOME/.config/nvidia/nvidia-pm.conf" /etc/modprobe.d/nvidia-pm.conf && rebuild=1
+    install_if_changed 644 "$HOME/.config/nvidia/80-nvidia-pm.rules" /etc/udev/rules.d/80-nvidia-pm.rules && rebuild=1
+    install_if_changed 644 "$HOME/.config/nvidia/mkinitcpio.conf" /etc/mkinitcpio.conf.d/nvidia.conf && rebuild=1
   fi
+  # modprobe opts + udev rule live in the initramfs (full install rebuilds at the end)
+  [ "$rebuild" -eq 1 ] && [ "$UPDATE" -eq 1 ] && sudo mkinitcpio -P
+  return 0
 }
 
 # dots_state: print dotfiles repo + submodule revisions (for change detection)
@@ -302,10 +318,19 @@ for arg in "$@"; do
   esac
 done
 
-# Just update dots if --update used
+# NVIDIA presence detection (vendor ID 10de = NVIDIA) with --nvidia override
+NVIDIA=0
+if [ "$FORCE_NVIDIA" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then
+  NVIDIA=1
+else
+  grep -qis 'v000010DEd.*bc03' /sys/bus/pci/devices/*/modalias && NVIDIA=1
+fi
+
+# Just update dots (+ system files sourced from them) if --update used
 if [ "$UPDATE" -eq 1 ]; then
   before=$(dots_state)
   deploy_dotfiles || exit 1
+  sync_system_files
   if [ "$before" = "$(dots_state)" ]; then
     msg_ok "Dotfiles already up to date"
   else
@@ -321,14 +346,6 @@ fi
 # 1 if any non-GNOME session (Sway/Hyprland) is being installed
 WM=0
 { [ "$HYPR" -eq 1 ] || [ "$SWAY" -eq 1 ]; } && WM=1
-
-# NVIDIA presence detection (vendor ID 10de = NVIDIA) with --nvidia override
-NVIDIA=0
-if [ "$FORCE_NVIDIA" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then
-  NVIDIA=1
-else
-  grep -qis 'v000010DEd.*bc03' /sys/bus/pci/devices/*/modalias && NVIDIA=1
-fi
 
 # Kernel header detection (matches every installed kernel via its pkgbase: linux, linux-lts, linux-zen)
 declare -A seen; KERNEL_HEADERS=()
@@ -578,12 +595,8 @@ if [ "$UNDERVOLT_SUPPORTED" -eq 1 ]; then
   sudo systemctl enable intel-undervolt
 fi
 
-# Install NVIDIA confs
-if [ "$NVIDIA" -eq 1 ]; then
-  sudo install -Dm644 "$HOME/.config/nvidia/nvidia-pm.conf" /etc/modprobe.d/nvidia-pm.conf
-  sudo install -Dm644 "$HOME/.config/nvidia/80-nvidia-pm.rules" /etc/udev/rules.d/80-nvidia-pm.rules
-  sudo install -Dm644 "$HOME/.config/nvidia/mkinitcpio.conf" /etc/mkinitcpio.conf.d/nvidia.conf
-fi
+# Install system files sourced from dotfiles (sway shim, NVIDIA confs)
+sync_system_files
 
 # Plymouth
 PLYMOUTH_THEME=arch-mac-style-catppuccin-mocha
