@@ -582,6 +582,7 @@ fi
 if [ "$NVIDIA" -eq 1 ]; then
   sudo install -Dm644 "$HOME/.config/nvidia/nvidia-pm.conf" /etc/modprobe.d/nvidia-pm.conf
   sudo install -Dm644 "$HOME/.config/nvidia/80-nvidia-pm.rules" /etc/udev/rules.d/80-nvidia-pm.rules
+  sudo install -Dm644 "$HOME/.config/nvidia/mkinitcpio.conf" /etc/mkinitcpio.conf.d/nvidia.conf
 fi
 
 # Plymouth

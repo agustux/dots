@@ -15,95 +15,15 @@ end
 
 -- === HELPER FUNCTIONS ===
 
-local function detect_igpu_card()
-    local h = io.popen([[
-        for f in /sys/bus/pci/devices/*/class; do
-            read -r c < "$f"
-            case "$c" in
-                0x030000|0x030200)
-                    basename "$(dirname "$f")"
-                    ;;
-            esac
-        done
-    ]])
-
-    if not h then
-        return nil
-    end
-
-    local gpus = {}
+-- Render GPU env (DRM pin, NVIDIA EGL guard, libva driver); shared with sway-session
+local function apply_gpu_env()
+    local h = io.popen(os.getenv("HOME") .. "/.config/scripts/gpu-env.sh AQ_DRM_DEVICES")
+    if not h then return end
     for line in h:lines() do
-        gpus[#gpus + 1] = line
+        local k, v = line:match("^([%w_]+)=(.+)$")
+        if k then hl.env(k, v) end
     end
     h:close()
-
-    local igpu, dgpu
-
-    for _, pci in ipairs(gpus) do
-        local bus = pci:match("^[^:]+:(%x+):")
-
-        if bus == "00" and not igpu then
-            igpu = pci
-        elseif bus ~= "00" and not dgpu then
-            dgpu = pci
-        end
-    end
-
-    -- Same fallback as the Bash version
-    if not igpu then
-        igpu = dgpu
-        dgpu = nil
-    end
-
-    -- [ -n "$IGPU_PCI" ] && [ -n "$DGPU_PCI" ] &&
-    -- [ -e "/dev/dri/by-path/pci-${IGPU_PCI}-card" ]
-    if igpu and dgpu then
-        local path = "/dev/dri/by-path/pci-" .. igpu .. "-card"
-        local f = io.open(path, "r")
-
-        if f then
-            f:close()
-            local rh = io.popen("readlink -f " .. path)
-            local real = nil
-            if rh then
-                real = rh:read("*l")
-                rh:close()
-            end
-            return real
-        end
-    end
-
-    return nil
-end
-
--- Libva detection helper (sysfs, prefers iGPU on bus 00, falls back to any GPU)
-local function detect_libva_driver()
-	local h = io.popen([[
-		for d in /sys/bus/pci/devices/0000:00:*/; do
-			c=$(cat "$d/class" 2>/dev/null)
-			[ "${c:0:6}" = "0x0300" ] && cat "$d/vendor" 2>/dev/null
-		done
-	]])
-	local vendor = h:read("*a")
-	h:close()
-	if vendor == "" then
-		h = io.popen([[
-			for d in /sys/bus/pci/devices/*/; do
-				c=$(cat "$d/class" 2>/dev/null)
-				[ "${c:0:6}" = "0x0300" ] && cat "$d/vendor" 2>/dev/null
-			done
-		]])
-		vendor = h:read("*a")
-		h:close()
-	end
-	if vendor:match("0x8086") then
-		return "iHD"
-	elseif vendor:match("0x1002") then
-		return "radeonsi"
-	elseif vendor:match("0x10de") then
-		return "nvidia"
-	end
-	return "iHD"
 end
 
 local function detect_primary_output()
@@ -166,12 +86,6 @@ hl.monitor({
 
 -- === AUTOSTART ===
 
-local igpu_card = detect_igpu_card()
-
-if igpu_card then
-    hl.env("AQ_DRM_DEVICES", igpu_card)
-end
-
 hl.on("hyprland.start", function()
     hl.exec_cmd(var_terminal .. " " .. var_terminal_flags)
     hl.exec_cmd("hyprpaper")
@@ -194,7 +108,7 @@ hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
 
-hl.env("LIBVA_DRIVER_NAME", detect_libva_driver())
+apply_gpu_env()
 hl.env("XDG_SESSION_TYPE", "wayland")
 -- hl.env("GBM_BACKEND", "nvidia-drm")
 hl.env("NVD_BACKEND", "direct")
