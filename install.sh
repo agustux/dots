@@ -368,7 +368,7 @@ PKGS_WM_COMMON=(xdg-desktop-portal-gtk grim slurp wl-clipboard dunst brightnessc
     waybar hyprlock hyprqt6engine rofi rofi-bluetooth-git networkmanager-dmenu ly seatd nm-connection-editor
     blueman pavucontrol)
 
-PKGS_SWAY=(sway xdg-desktop-portal-wlr swayidle swaybg polkit-gnome sway-contrib wl-mirror)
+PKGS_SWAY=(sway xdg-desktop-portal-wlr swayidle swaybg polkit-gnome sway-contrib wl-mirror xorg-xwayland)
 PKGS_HYPR=(hyprland xdg-desktop-portal-hyprland hypridle hyprpaper hyprpolkitagent hyprshutdown)
 PKGS_GNOME=(gdm gnome-shell gnome-control-center gnome-session gnome-backgrounds xdg-desktop-portal-gnome dconf)
 PKGS_NVIM=(neovim ripgrep fd tree-sitter-cli lua-language-server bash-language-server pyright clang markdown-oxide)
