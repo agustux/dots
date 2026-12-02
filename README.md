@@ -1,8 +1,9 @@
 # No Bloat Dotfiles
-My minimalistic and lightweight Hyprland config for Arch with NVIDIA support(incl. 580 devices if needed), in Catppuccin Mocha.
-Config is in hyprland.lua, includes runtime hardware detection (display outputs, GPU driver, undervolt support)
-instead of hardcoded values, so the same dotfiles port across different machines.
-Laptop battery life is priority, so power tooling (tlp, intel-undervolt) is included
+Minimal, lightweight Hyprland/Sway dotfiles for Arch, in Catppuccin Mocha.
+
+- Portable: displays, GPU driver and undervolt support are detected at runtime, not hardcoded.
+- NVIDIA support, including 580-series drivers when needed.
+- Battery first: tlp, intel-undervolt and NVIDIA D3cold power-off.
 
 ## Requirements:
 - (Minimal profile) Arch Linux
@@ -59,8 +60,16 @@ Kept at parity with Hyprland where Sway allows it. Both configs are always deplo
 
 - Per-machine overrides (e.g. terminal) go in the untracked `~/.config/sway/local.conf`, created by the installer.
 - `/usr/local/bin/sway` wraps the stock binary so ly's "Sway" entry gets the same GPU, VA-API, cursor and Qt env as Hyprland. `--update` only refreshes it if `--sway` is passed.
-- Sway has no native mirroring, so `sway-outputs.sh` caps the mode like Hyprland and mirrors extra displays with `wl-mirror`.
 - Reload the config with `Super + Shift + R`.
+
+## GPU detection
+
+Both WMs source their GPU env from `~/.config/scripts/gpu-env.sh` at session start (Hyprland via `hyprland.lua`, Sway via `sway-session`).
+
+- Render GPU: the card driving the connected internal panel (eDP/LVDS), else the `boot_vga` card, else the first card.
+- Multi-GPU: the compositor is pinned to it (`AQ_DRM_DEVICES` / `WLR_DRM_DEVICES`).
+- `LIBVA_DRIVER_NAME` follows the render GPU's vendor; unknown vendors (VMs) are left to autodetect.
+- If NVIDIA is loaded but not rendering, EGL is pinned to Mesa so the dGPU can reach D3cold. Offload with `env -u __EGL_VENDOR_LIBRARY_FILENAMES prime-run <app>`.
 
 ## Keybinds
 
@@ -71,10 +80,10 @@ Kept at parity with Hyprland where Sway allows it. Both configs are always deplo
 | Keys | Action |
 |---|---|
 | `Super + Q` | Terminal (Ghostty, or foot if used `--foot`) |
-| `Super + E` | Fil**e** manager (Nautilus) |
-| `Super + B` | **B**rowser (**B**rave Origin) |
-| `Super + R` | Launche**r** (**r**ofi) |
-| `Super + W` | Toggle **W**aybar |
+| `Super + E` | File manager (Nautilus) |
+| `Super + B` | Browser (Brave Origin) |
+| `Super + R` | Launcher (rofi) |
+| `Super + W` | Toggle Waybar |
 | `Super + Shift + Q` | Lock session |
 | `Super + M` | Exit Hyprland |
 | `Super + Shift + R` | Reload config (Sway only; Hyprland reloads on save) |
@@ -94,11 +103,11 @@ Kept at parity with Hyprland where Sway allows it. Both configs are always deplo
 
 | Keys | Action |
 |---|---|
-| `Super + C` | **C**lose |
-| `Super + P` | **P**seudotile |
-| `Super + T` | **T**oggle split |
+| `Super + C` | Close |
+| `Super + P` | Pseudotile |
+| `Super + T` | Toggle split |
 | `Super + V` | Toggle floating |
-| `Super + F` | Toggle **f**ullscreen |
+| `Super + F` | Toggle fullscreen |
 | `Super + H/J/K/L` | Focus left/down/up/right |
 | `Super + Shift + H/J/K/L` | Swap window left/down/up/right |
 | `Super + LMB drag` | Move |
@@ -113,7 +122,7 @@ Kept at parity with Hyprland where Sway allows it. Both configs are always deplo
 | `Super + Shift + 1–0` | Move window to workspace 1–10 |
 | `Super + Scroll` | Cycle workspaces |
 | 3-finger swipe | Switch workspace |
-| `Super + S` | Toggle **s**cratchpad |
-| `Super + Shift + S` | Move window to **s**cratchpad |
+| `Super + S` | Toggle scratchpad |
+| `Super + Shift + S` | Move window to scratchpad |
 
 ![Example of my rice](https://github.com/agustux/dots/blob/main/assets/2026-09-11-142304_hyprshot.png)
