@@ -365,18 +365,22 @@ ensure_yay || exit 1
 
 # Package sets
 PKGS_WM_COMMON=(xdg-desktop-portal-gtk grim slurp wl-clipboard dunst brightnessctl jq libnotify
-    waybar hyprlock hyprqt6engine rofi rofi-bluetooth-git networkmanager-dmenu ly seatd nm-connection-editor
-    blueman pavucontrol)
+    waybar hyprlock hyprqt6engine rofi rofi-bluetooth-git networkmanager-dmenu ly seatd
+    nm-connection-editor blueman pavucontrol)
 
-PKGS_SWAY=(sway xdg-desktop-portal-wlr swayidle swaybg polkit-gnome sway-contrib wl-mirror xorg-xwayland)
+PKGS_SWAY=(sway xdg-desktop-portal-wlr swayidle swaybg polkit-gnome sway-contrib wl-mirror
+    xorg-xwayland)
 PKGS_HYPR=(hyprland xdg-desktop-portal-hyprland hypridle hyprpaper hyprpolkitagent hyprshutdown)
-PKGS_GNOME=(gdm gnome-shell gnome-control-center gnome-session gnome-backgrounds xdg-desktop-portal-gnome dconf)
-PKGS_NVIM=(neovim ripgrep fd tree-sitter-cli lua-language-server bash-language-server pyright clang markdown-oxide)
+PKGS_GNOME=(gdm gnome-shell gnome-control-center gnome-session gnome-backgrounds
+    xdg-desktop-portal-gnome dconf)
+PKGS_NVIM=(neovim ripgrep fd tree-sitter-cli lua-language-server bash-language-server pyright clang
+    markdown-oxide)
 
-PKGS_AUDIO=(pipewire pipewire-alsa pipewire-jack pipewire-pulse gst-plugin-pipewire libpulse wireplumber sof-firmware alsa-firmware)
+PKGS_AUDIO=(pipewire pipewire-alsa pipewire-jack pipewire-pulse gst-plugin-pipewire libpulse
+    wireplumber sof-firmware alsa-firmware)
 PKGS_SESSION=(gnome-keyring bluez bluez-utils plymouth)
-PKGS_THEME=(qt6ct qt6-wayland adw-gtk-theme ttf-dejavu ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols-mono
-    ttf-nerd-fonts-symbols noto-fonts-emoji)
+PKGS_THEME=(qt6ct qt6-wayland adw-gtk-theme ttf-dejavu ttf-jetbrains-mono-nerd
+    ttf-nerd-fonts-symbols-mono ttf-nerd-fonts-symbols noto-fonts-emoji)
 PKGS_GUI=(baobab gnome-disk-utility nautilus loupe decibels snapshot vlc vlc-plugins-all
     gnome-calculator gnome-clocks papers brave-origin-bin)
 PKGS_CLI=(tlp curl less man-db ufw rsync powertop nvtop zip unzip cpupower fastfetch bash-completion
