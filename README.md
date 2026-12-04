@@ -21,21 +21,21 @@ curl -f https://raw.githubusercontent.com/agustux/dots/main/install.sh | bash -s
 |---|---|
 | `--hypr` | Install Hyprland (default when neither `--gnome` nor `--sway` is given) |
 | `--sway` | Install Sway; add `--hypr` to also install Hyprland |
-| `--gnome` | Install GNOME and switch the display manager from ly to GDM<br>Add `--hypr`/`--sway` for a WM |
+| `--gnome` | Install GNOME (not included in `--extra`) and switch the display manager from ly to GDM<br>Add `--hypr`/`--sway` for a WM |
 
 ### Hardware / drivers
 | Flag | Description |
 |---|---|
-| `--nvidia` | Install NVIDIA drivers/config (auto-detected otherwise) |
-| `--graphics` | Install Mesa/Vulkan + lib32 graphics stack (included in `--bloat`) |
+| `--nvidia` | Install NVIDIA drivers/config even if no NVIDIA GPU is detected (auto-detected otherwise)<br>With `--update`, installs the NVIDIA config the same way |
+| `--graphics` | Install Mesa/Vulkan + lib32 graphics stack (included in `--extra`) |
 
 ### Optional software
 | Flag | Description |
 |---|---|
 | `--foot` | Install foot instead of Ghostty as the terminal |
 | `--virt` | Install VirtualBox, DKMS host modules, Guest Additions ISO, and Oracle extension pack
-| `--print` | Install CUPS printing and Avahi/mDNS discovery (not included in `--bloat`) |
-| `--bloat` | Everything: `--gnome --sway --hypr --graphics --nvidia`<br>+ all-vendor GPU/microcode and extra tools |
+| `--print` | Install CUPS printing and Avahi/mDNS discovery (not included in `--extra`) |
+| `--extra` | Most things: `--sway --hypr --graphics --nvidia`<br>+ all-vendor GPU/microcode and extra tools<br>Skips the NVIDIA GPU checks: always installs the current driver |
 
 ### Install behavior
 | Flag | Description |
@@ -59,7 +59,7 @@ The default session. Both WMs can be installed side by side (`--hypr --sway`); p
 Kept at parity with Hyprland where Sway allows it. Both configs are always deployed, even if only one WM is installed.
 
 - Per-machine overrides (e.g. terminal) go in the untracked `~/.config/sway/local.conf`, created by the installer.
-- `/usr/local/bin/sway` wraps the stock binary so ly's "Sway" entry gets the same GPU, VA-API, cursor and Qt env as Hyprland. `--update` only refreshes it if `--sway` is passed.
+- `/usr/local/bin/sway` wraps the stock binary so ly's "Sway" entry gets the same GPU, VA-API, cursor and Qt env as Hyprland. If Sway is installed, `--update` updates the wrapper.
 - Reload the config with `Super + Shift + R`.
 
 ## GPU detection
