@@ -67,7 +67,7 @@ mkinitcpio_append_modules() {
 # Echo 1 if the NVIDIA GPU needs the legacy 580xx driver, else 0 (PCI device ID >= 0x1e00 = Turing+)
 nvidia_is_legacy() {
   local d id modern=0 legacy=0
-  [ "$BLOAT" -eq 1 ] && { echo 0; return; }
+  [ "$EXTRA" -eq 1 ] && { echo 0; return; }
   for d in /sys/bus/pci/devices/*; do
     [ -r "$d/vendor" ] || continue
     [ "$(<"$d/vendor")" = 0x10de ] && [[ $(<"$d/class") == 0x03* ]] || continue
@@ -292,7 +292,7 @@ NEEDS_BROADCOM_WL=0
 grep -qis 'v000014E4d.*bc02sc80' /sys/bus/pci/devices/*/modalias && NEEDS_BROADCOM_WL=1
 
 # Parse flags (for non-interactive runs)
-BLOAT=0
+EXTRA=0
 FOOT=0
 GNOME=0
 GRAPHICS=0
@@ -305,7 +305,7 @@ PRINT=0
 VIRT=0
 for arg in "$@"; do
   case "$arg" in
-    --bloat) BLOAT=1 ;;
+    --extra) EXTRA=1 ;;
     --foot) FOOT=1 ;;
     --gnome) GNOME=1 ;;
     --graphics) GRAPHICS=1 ;;
@@ -317,7 +317,7 @@ for arg in "$@"; do
     --update) UPDATE=1 ;;
     --virt) VIRT=1 ;;
     *)
-      valid="--bloat --foot --gnome --graphics --hypr"
+      valid="--extra --foot --gnome --graphics --hypr"
       valid+=" --noswap --nvidia --print --sway --update --virt"
       msg_err "Unknown flag: $arg\nValid: $valid"
       exit 1
@@ -327,7 +327,7 @@ done
 
 # NVIDIA presence detection (vendor ID 10de = NVIDIA) with --nvidia override
 NVIDIA=0
-if [ "$FORCE_NVIDIA" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then
+if [ "$FORCE_NVIDIA" -eq 1 ] || [ "$EXTRA" -eq 1 ]; then
   NVIDIA=1
 else
   grep -qis 'v000010DEd.*bc03' /sys/bus/pci/devices/*/modalias && NVIDIA=1
@@ -346,8 +346,8 @@ if [ "$UPDATE" -eq 1 ]; then
   exit 0
 fi
 
-# Install GNOME, Sway and Hyprland if --bloat used
-[ "$BLOAT" -eq 1 ] && { GNOME=1; SWAY=1; HYPR=1; }
+# Install GNOME, Sway and Hyprland if --extra used
+[ "$EXTRA" -eq 1 ] && { GNOME=1; SWAY=1; HYPR=1; }
 # No session flag: default to Hyprland
 [ "$GNOME" -eq 0 ] && [ "$SWAY" -eq 0 ] && HYPR=1
 # 1 if any non-GNOME session (Sway/Hyprland) is being installed
@@ -408,7 +408,7 @@ PKGS_BROADCOM=(broadcom-wl-dkms)
 PKGS_NVIDIA=(nvidia-utils lib32-nvidia-utils nvidia-open-dkms)
 PKGS_NVIDIA_LEGACY=(nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-580xx-dkms)
 
-PKGS_BLOAT=(proton-vpn-gtk-app obs-studio windscribe-v2-bin localsend-bin ventoy-bin yt-dlp
+PKGS_EXTRA=(proton-vpn-gtk-app obs-studio windscribe-v2-bin localsend-bin ventoy-bin yt-dlp
     scrcpy gnirehtet-bin)
 PKGS_GRAPHICS=(mesa lib32-mesa vulkan-icd-loader lib32-vulkan-icd-loader libdrm lib32-libdrm
     lib32-glibc lib32-gcc-libs lib32-libglvnd lib32-wayland lib32-libx11 lib32-libxcb
@@ -434,20 +434,20 @@ PKGS=(
 [ "$VIRT" -eq 1 ] && PKGS+=("${PKGS_VIRT[@]}")
 [ "$NEEDS_BROADCOM_WL" -eq 1 ] && PKGS+=("${PKGS_BROADCOM[@]}")
 
-if [ "$IS_INTEL" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then
+if [ "$IS_INTEL" -eq 1 ] || [ "$EXTRA" -eq 1 ]; then
   PKGS+=("${PKGS_INTEL[@]}")
   [ "$UNDERVOLT_SUPPORTED" -eq 1 ] && PKGS+=("${PKGS_UNDERVOLT[@]}")
 fi
 
-if [ "$IS_AMD" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then
+if [ "$IS_AMD" -eq 1 ] || [ "$EXTRA" -eq 1 ]; then
   PKGS+=("${PKGS_AMD[@]}")
 fi
 
-if [ "$IS_INTEL_CPU" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then PKGS+=("${PKGS_UCODE_INTEL[@]}"); fi
-if [ "$IS_AMD_CPU" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then PKGS+=("${PKGS_UCODE_AMD[@]}"); fi
+if [ "$IS_INTEL_CPU" -eq 1 ] || [ "$EXTRA" -eq 1 ]; then PKGS+=("${PKGS_UCODE_INTEL[@]}"); fi
+if [ "$IS_AMD_CPU" -eq 1 ] || [ "$EXTRA" -eq 1 ]; then PKGS+=("${PKGS_UCODE_AMD[@]}"); fi
 
-[ "$BLOAT" -eq 1 ] && PKGS+=("${PKGS_BLOAT[@]}")
-{ [ "$GRAPHICS" -eq 1 ] || [ "$BLOAT" -eq 1 ]; } && PKGS+=("${PKGS_GRAPHICS[@]}")
+[ "$EXTRA" -eq 1 ] && PKGS+=("${PKGS_EXTRA[@]}")
+{ [ "$GRAPHICS" -eq 1 ] || [ "$EXTRA" -eq 1 ]; } && PKGS+=("${PKGS_GRAPHICS[@]}")
 
 if [ "$NVIDIA" -eq 1 ]; then
   if [ "$(nvidia_is_legacy)" -eq 1 ]; then
@@ -473,7 +473,7 @@ if [ "$NOSWAP" -eq 0 ] && [ ! -f /swapfile ]; then
 fi
 
 # UFW rules and fix for localsend
-if [ "$BLOAT" -eq 1 ]; then
+if [ "$EXTRA" -eq 1 ]; then
   sudo ufw allow 53317/tcp
   sudo ufw allow 53317/udp
 fi
@@ -620,11 +620,11 @@ sudo plymouth-set-default-theme "$PLYMOUTH_THEME"   # initramfs rebuilt at end o
 # Hook right after udev (or systemd)
 sudo sed -i -E '/^HOOKS=/{/\bplymouth\b/!s/\b(udev|systemd)\b/& plymouth/}' /etc/mkinitcpio.conf
 
-# Early KMS modules (all GPU vendors under --bloat)
+# Early KMS modules (all GPU vendors under --extra)
 KMS_MODULES=()
-if [ "$IS_AMD" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then KMS_MODULES+=(amdgpu); fi
+if [ "$IS_AMD" -eq 1 ] || [ "$EXTRA" -eq 1 ]; then KMS_MODULES+=(amdgpu); fi
 # i915 up to Meteor/Arrow Lake, xe for Lunar Lake+ (each only binds hardware it supports)
-if [ "$IS_INTEL" -eq 1 ] || [ "$BLOAT" -eq 1 ]; then KMS_MODULES+=(i915 xe); fi
+if [ "$IS_INTEL" -eq 1 ] || [ "$EXTRA" -eq 1 ]; then KMS_MODULES+=(i915 xe); fi
 if [ "$NVIDIA" -eq 1 ]; then KMS_MODULES+=(nvidia nvidia_modeset nvidia_uvm nvidia_drm); fi
 mkinitcpio_append_modules "${KMS_MODULES[@]}"
 
