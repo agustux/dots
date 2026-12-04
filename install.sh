@@ -346,8 +346,8 @@ if [ "$UPDATE" -eq 1 ]; then
   exit 0
 fi
 
-# Install GNOME, Sway and Hyprland if --extra used
-[ "$EXTRA" -eq 1 ] && { GNOME=1; SWAY=1; HYPR=1; }
+# Install Sway and Hyprland if --extra used (GNOME only via --gnome)
+[ "$EXTRA" -eq 1 ] && { SWAY=1; HYPR=1; }
 # No session flag: default to Hyprland
 [ "$GNOME" -eq 0 ] && [ "$SWAY" -eq 0 ] && HYPR=1
 # 1 if any non-GNOME session (Sway/Hyprland) is being installed
