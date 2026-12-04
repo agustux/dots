@@ -104,6 +104,13 @@ ensure_yay() {
   return 1
 }
 
+# Install rustup and set default toolchain if none
+ensure_rustup() {
+  command -v rustup &> /dev/null \
+    || sudo pacman -S --needed --noconfirm --ask 4 rustup || return 1
+  rustup default &> /dev/null || rustup default stable
+}
+
 # Enable multilib (required by lib32-* packages)
 ensure_multilib() {
   grep -q '^\[multilib\]' /etc/pacman.conf && return 0
@@ -362,6 +369,8 @@ done
 ensure_multilib || exit 1
 # Installing yay (AUR helper)
 ensure_yay || exit 1
+# Installing rustup (conflicts w/ rust)
+ensure_rustup || exit 1
 
 # Package sets
 PKGS_WM_COMMON=(xdg-desktop-portal-gtk grim slurp wl-clipboard dunst brightnessctl jq libnotify
@@ -386,7 +395,7 @@ PKGS_GUI=(baobab gnome-disk-utility nautilus loupe decibels snapshot vlc vlc-plu
 PKGS_CLI=(tlp curl less man-db ufw rsync powertop nvtop zip unzip cpupower fastfetch bash-completion
     tar-scripts exfatprogs libcamera gst-plugin-libcamera pipewire-libcamera libcamera-tools
     libcamera-ipa xorg-xhost alsa-utils android-udev android-tools gvfs-mtp libmtp cmake claude-code
-    github-cli opencode)
+    github-cli opencode rustup)
 PKGS_VIRT=(virtualbox virtualbox-host-dkms virtualbox-guest-iso virtualbox-ext-oracle)
 PKGS_PRINT=(cups system-config-printer cups-pk-helper ghostscript brlaser avahi nss-mdns)
 
