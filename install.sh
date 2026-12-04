@@ -233,10 +233,11 @@ deploy_dotfiles() {
   fi
 }
 
-# Install src to dst if content differs; returns 0 if changed
+# Install src to dst if content differs; returns 0 and sets SYSTEM_CHANGED if changed
+SYSTEM_CHANGED=0
 install_if_changed() {
   cmp -s "$2" "$3" 2>/dev/null && return 1
-  sudo install -Dm"$1" "$2" "$3"
+  sudo install -Dm"$1" "$2" "$3" && SYSTEM_CHANGED=1
 }
 
 # System files sourced from dotfiles (full install + --update)
@@ -338,7 +339,7 @@ if [ "$UPDATE" -eq 1 ]; then
   before=$(dots_state)
   deploy_dotfiles || exit 1
   sync_system_files
-  if [ "$before" = "$(dots_state)" ]; then
+  if [ "$before" = "$(dots_state)" ] && [ "$SYSTEM_CHANGED" -eq 0 ]; then
     msg_ok "Dotfiles already up to date"
   else
     msg_ok "Dotfiles updated, reboot to apply changes"
