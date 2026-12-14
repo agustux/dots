@@ -396,7 +396,7 @@ PKGS_GUI=(baobab gnome-disk-utility nautilus loupe decibels snapshot vlc vlc-plu
 PKGS_CLI=(tlp curl less man-db ufw rsync powertop nvtop zip unzip cpupower fastfetch bash-completion
     tar-scripts exfatprogs libcamera gst-plugin-libcamera pipewire-libcamera libcamera-tools
     libcamera-ipa xorg-xhost alsa-utils android-udev android-tools gvfs-mtp libmtp cmake claude-code
-    github-cli opencode rustup)
+    github-cli opencode rustup tree)
 PKGS_VIRT=(virtualbox virtualbox-host-dkms virtualbox-guest-iso virtualbox-ext-oracle)
 PKGS_PRINT=(cups system-config-printer cups-pk-helper ghostscript brlaser avahi nss-mdns)
 
