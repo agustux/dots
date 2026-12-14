@@ -60,3 +60,6 @@ theme = Catppuccin Mocha
 # Fix bad yellow mouse highlight color
 selection-foreground = #cdd6f4
 selection-background = #585b70
+
+# Copy selection to system clipboard (and primary)
+copy-on-select = both
