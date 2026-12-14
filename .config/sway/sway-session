@@ -1,5 +1,5 @@
 #!/bin/sh
-# Render GPU env: DRM pin, NVIDIA EGL guard, libva driver
+# Render GPU env: DRM pin, NVIDIA EGL guard
 gpu_env=$HOME/.config/scripts/gpu-env.sh
 if [ -x "$gpu_env" ]; then
   set -a; eval "$("$gpu_env" WLR_DRM_DEVICES)"; set +a

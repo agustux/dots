@@ -68,7 +68,7 @@ Both WMs source their GPU env from `~/.config/scripts/gpu-env.sh` at session sta
 
 - Render GPU: the card driving the connected internal panel (eDP/LVDS), else the `boot_vga` card, else the first card.
 - Multi-GPU: the compositor is pinned to it (`AQ_DRM_DEVICES` / `WLR_DRM_DEVICES`).
-- `LIBVA_DRIVER_NAME` follows the render GPU's vendor; unknown vendors (VMs) are left to autodetect.
+- `LIBVA_DRIVER_NAME` is unset. Libva picks the VA-API driver from the GPU's kernel driver.
 - If NVIDIA is loaded but not rendering, EGL is pinned to Mesa so the dGPU can reach D3cold. Offload with `env -u __EGL_VENDOR_LIBRARY_FILENAMES prime-run <app>`.
 
 ## Keybinds

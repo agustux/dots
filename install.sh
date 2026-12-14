@@ -416,8 +416,8 @@ PKGS_UCODE_INTEL=(intel-ucode)
 PKGS_UCODE_AMD=(amd-ucode)
 PKGS_UNDERVOLT=(intel-undervolt)
 PKGS_BROADCOM=(broadcom-wl-dkms)
-PKGS_NVIDIA=(nvidia-utils lib32-nvidia-utils nvidia-open-dkms)
-PKGS_NVIDIA_LEGACY=(nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-580xx-dkms)
+PKGS_NVIDIA=(nvidia-utils lib32-nvidia-utils nvidia-open-dkms libva-nvidia-driver)
+PKGS_NVIDIA_LEGACY=(nvidia-580xx-utils lib32-nvidia-580xx-utils nvidia-580xx-dkms libva-nvidia-driver)
 
 PKGS_EXTRA=(proton-vpn-gtk-app obs-studio windscribe-v2-bin localsend-bin ventoy-bin yt-dlp
     scrcpy gnirehtet-bin)

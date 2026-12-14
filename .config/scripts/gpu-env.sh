@@ -29,10 +29,4 @@ mesa_egl=/usr/share/glvnd/egl_vendor.d/50_mesa.json
 [ -d /proc/driver/nvidia ] && [ "$vendor" != 0x10de ] && [ -e "$mesa_egl" ] &&
   echo "__EGL_VENDOR_LIBRARY_FILENAMES=$mesa_egl"
 
-# Unknown vendors (VMs etc.): leave unset so libva autodetects
-case $vendor in
-  0x8086) echo LIBVA_DRIVER_NAME=iHD ;;
-  0x1002) echo LIBVA_DRIVER_NAME=radeonsi ;;
-  0x10de) echo LIBVA_DRIVER_NAME=nvidia ;;
-esac
 exit 0

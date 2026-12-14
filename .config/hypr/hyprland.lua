@@ -15,7 +15,7 @@ end
 
 -- === HELPER FUNCTIONS ===
 
--- Render GPU env (DRM pin, NVIDIA EGL guard, libva driver); shared with sway-session
+-- Render GPU env (DRM pin, NVIDIA EGL guard); shared with sway-session
 local function apply_gpu_env()
     local h = io.popen(os.getenv("HOME") .. "/.config/scripts/gpu-env.sh AQ_DRM_DEVICES")
     if not h then return end
