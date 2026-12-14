@@ -1,0 +1,8 @@
+[Unit]
+Description=Check Docker idleness
+BindsTo=docker.service
+After=docker.service
+
+[Timer]
+OnActiveSec=15min
+OnUnitActiveSec=15min

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stop dockerd and containerd when idle. docker.socket restarts both on next use
+[ -n "$(docker ps -q)" ] && exit 0                                  # running containers
+ss -xH state connected src /run/docker.sock | grep -q . && exit 0   # client attached (build/pull/logs -f)
+systemctl stop docker.service containerd.service

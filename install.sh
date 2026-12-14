@@ -245,6 +245,15 @@ sync_system_files() {
   local rebuild=0
   # Sway: shadow /usr/bin/sway so the stock ly entry picks up env + GPU detection
   [ -x /usr/bin/sway ] && install_if_changed 755 "$HOME/.config/sway/sway-session" /usr/local/bin/sway
+  if [ -x /usr/bin/dockerd ]; then
+    local d="$HOME/.config/docker" units=0
+    install_if_changed 644 "$d/daemon.json" /etc/docker/daemon.json
+    install_if_changed 755 "$d/docker-idle-stop" /usr/local/bin/docker-idle-stop
+    install_if_changed 644 "$d/docker-idle.service" /etc/systemd/system/docker-idle.service && units=1
+    install_if_changed 644 "$d/docker-idle.timer" /etc/systemd/system/docker-idle.timer && units=1
+    install_if_changed 644 "$d/idle.conf" /etc/systemd/system/docker.service.d/idle.conf && units=1
+    [ "$units" -eq 1 ] && sudo systemctl daemon-reload
+  fi
   if [ "$NVIDIA" -eq 1 ]; then
     install_if_changed 644 "$HOME/.config/nvidia/nvidia-pm.conf" /etc/modprobe.d/nvidia-pm.conf && rebuild=1
     install_if_changed 644 "$HOME/.config/nvidia/80-nvidia-pm.rules" /etc/udev/rules.d/80-nvidia-pm.rules && rebuild=1
@@ -397,7 +406,8 @@ PKGS_CLI=(tlp curl less man-db ufw rsync powertop nvtop zip unzip cpupower fastf
     tar-scripts exfatprogs libcamera gst-plugin-libcamera pipewire-libcamera libcamera-tools
     libcamera-ipa xorg-xhost alsa-utils android-udev android-tools gvfs-mtp libmtp cmake claude-code
     github-cli opencode rustup tree)
-PKGS_VIRT=(virtualbox virtualbox-host-dkms virtualbox-guest-iso virtualbox-ext-oracle)
+PKGS_VIRT=(virtualbox virtualbox-host-dkms virtualbox-guest-iso virtualbox-ext-oracle
+    docker docker-compose docker-buildx)
 PKGS_PRINT=(cups system-config-printer cups-pk-helper ghostscript brlaser avahi nss-mdns)
 
 PKGS_INTEL=(intel-gpu-tools vulkan-intel lib32-vulkan-intel intel-media-driver libva-intel-driver)
@@ -505,6 +515,9 @@ fi
 if [ "$VIRT" -eq 1 ]; then
   sudo usermod -aG vboxusers "$USER"
   cmdline_set kvm.enable_virt_at_load=0
+  # Docker too
+  sudo usermod -aG docker "$USER"
+  sudo systemctl enable docker.socket
 fi
 
 # Chrultrabook Fixes (if chromebook)

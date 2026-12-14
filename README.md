@@ -33,7 +33,7 @@ curl -f https://raw.githubusercontent.com/agustux/dots/main/install.sh | bash -s
 | Flag | Description |
 |---|---|
 | `--foot` | Install foot instead of Ghostty as the terminal |
-| `--virt` | Install VirtualBox, DKMS host modules, Guest Additions ISO, and Oracle extension pack
+| `--virt` | Install VirtualBox, DKMS host modules, Guest Additions ISO, and Oracle extension pack<br>+ Docker CLI (Compose, Buildx): socket-activated, published ports bind localhost by default |
 | `--print` | Install CUPS printing and Avahi/mDNS discovery (not included in `--extra`) |
 | `--extra` | Most things: `--sway --hypr --graphics --nvidia`<br>+ all-vendor GPU/microcode and extra tools<br>Skips the NVIDIA GPU checks: always installs the current driver |
 
