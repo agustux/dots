@@ -4,7 +4,14 @@
 
 [[ $- != *i* ]] && return
 
-alias update='yay -Syu --sudoloop --noconfirm --ask=4 && yay -Scc --noconfirm && sudo rm -rf /var/cache/pacman/pkg/* ~/.cache/BraveSoftware/* ~/.cache/yay/*'
+# Repo first with -d (skip dep ver checks) so AUR pkgs pinning exact repo versions
+# don't block it; AUR pass then rebuilds them. pacman -Dk reports any still broken.
+update() {
+    sudo pacman -Syu -d --noconfirm --ask=4 &&
+        yay -Sua --sudoloop --noconfirm --ask=4 || return
+    pacman -Dkq
+    yay -Scc --noconfirm && sudo rm -rf /var/cache/pacman/pkg/* ~/.cache/BraveSoftware/* ~/.cache/yay/*
+}
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 PS1='[\u@\h \W]\$ '
